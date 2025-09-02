@@ -26,7 +26,7 @@ import org.gjt.sp.util.Log;
 
 /**
  * @author Matthieu Casanova
- * @version $Id: Buffer.java 8190 2006-12-07 07:58:34Z kpouer $
+ * @version $Id$
  * @since jEdit 4.3pre10
  */
 class JEditMode extends Mode
@@ -48,8 +48,7 @@ class JEditMode extends Mode
 	{
 		if (initialized)
 		{
-			String prefix = "mode." + name + '.';
-			jEdit.setProperty(prefix + key, value.toString());
+			jEdit.setProperty("mode." + name + '.' + key, value.toString());
 		}
 		props.put(key,value);
 	} //}}}
@@ -64,8 +63,7 @@ class JEditMode extends Mode
 	{
 		if (initialized)
 		{
-			String prefix = "mode." + name + '.';
-			jEdit.unsetProperty(prefix + key);
+			jEdit.unsetProperty("mode." + name + '.' + key);
 		}
 		props.remove(key);
 	} //}}}
@@ -80,8 +78,7 @@ class JEditMode extends Mode
 	@Override
 	public Object getProperty(String key)
 	{
-		String prefix = "mode." + name + '.';
-		String property = jEdit.getProperty(prefix + key);
+		String property = jEdit.getProperty("mode." + name + '.' + key);
 		if(property != null)
 		{
 			Object value;

@@ -107,7 +107,7 @@ import javax.annotation.Nullable;
  * @see VFSManager#getVFSForProtocol(String)
  *
  * @author Slava Pestov
- * @author $Id: VFS.java 25330 2020-05-09 14:21:52Z kpouer $
+ * @author $Id$
  */
 public abstract class VFS
 {
@@ -489,6 +489,22 @@ public abstract class VFS
 		Object session = createVFSSession(path,view);
 		if(session == null)
 			return false;
+
+		try
+		{
+			VFSFile vfsFile = _getFile(session, path, view);
+			if ((vfsFile != null) && (vfsFile.getLength() > Integer.MAX_VALUE))
+			{
+				VFSManager.error(view, path, "ioerror.file-too-big", null);
+				return false;
+			}
+		}
+		catch (IOException e)
+		{
+			// just log the exception here as it was only for the file size check
+			// maybe the actual loading succeeds
+			Log.log(Log.DEBUG, VFS.class, "Error during file size verification", e);
+		}
 
 		if((getCapabilities() & WRITE_CAP) == 0)
 			buffer.setReadOnly(true);

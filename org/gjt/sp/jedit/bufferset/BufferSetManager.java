@@ -39,7 +39,7 @@ import java.util.*;
  *
  * @author Matthieu Casanova
  * @since jEdit 4.3pre15
- * @version $Id: jEdit.java 25120 2020-04-03 14:58:39Z kpouer $
+ * @version $Id$
  */
 public class BufferSetManager
 {
@@ -348,7 +348,7 @@ public class BufferSetManager
 		// Collect all BufferSets.
 		jEdit.getEditPaneManager().forEach(editPane -> candidates.add(editPane.getBufferSet()));
 		// Remove all that doesn't contain the buffer.
-		candidates.removeIf(bufferSet -> bufferSet.indexOf(buffer) == -1);
+		candidates.removeIf(bufferSet -> !bufferSet.contains(buffer));
 		// Remaining are the result.
 		return candidates;
 	} //}}}

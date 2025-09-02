@@ -25,16 +25,17 @@ package org.gjt.sp.jedit.options;
 //{{{ Imports
 import javax.swing.*;
 
-import java.awt.event.*;
-
 import org.gjt.sp.jedit.*;
+
+import static org.gjt.sp.jedit.Buffer.LARGE_MODE_FILE;
+import static org.gjt.sp.jedit.LargeFileMode.*;
 //}}}
 
 /**
  * The options pane for handling large files.
  *
  * @author kpouer
- * now a separate pane split off from $Id: EditingOptionPane.java 23381 2013-12-09 12:43:14Z kpouer $
+ * now a separate pane split off from $Id$
  */
 public class LargeFilesOptionPane extends AbstractOptionPane
 {
@@ -64,16 +65,16 @@ public class LargeFilesOptionPane extends AbstractOptionPane
 		addComponent(fullSyntaxLargeFileMode = new JRadioButton(jEdit.getProperty("options.editing.largefilemode.option.full")));
 		addComponent(limitedSyntaxLargeFileMode = new JRadioButton(jEdit.getProperty("options.editing.largefilemode.option.limited")));
 		addComponent(noHighlightLargeFileMode = new JRadioButton(jEdit.getProperty("options.editing.largefilemode.option.nohighlight")));
-		String option = jEdit.getProperty("largefilemode", "ask");
-		if ("full".equals(option))
+		LargeFileMode option = LargeFileMode.valueOf(jEdit.getProperty(LARGE_MODE_FILE, ask.name()));
+		if (option == full)
 		{
 			fullSyntaxLargeFileMode.setSelected(true);
 		}
-		else if ("limited".equals(option))
+		else if (option == limited)
 		{
 			limitedSyntaxLargeFileMode.setSelected(true);
 		}
-		else if ("nohighlight".equals(option))
+		else if (option == nohighlight)
 		{
 			noHighlightLargeFileMode.setSelected(true);
 		}
@@ -95,19 +96,19 @@ public class LargeFilesOptionPane extends AbstractOptionPane
 	{
 		if (fullSyntaxLargeFileMode.isSelected())
 		{
-			jEdit.setProperty("largefilemode", "full");
+			jEdit.setProperty(LARGE_MODE_FILE, full.name());
 		}
 		else if (limitedSyntaxLargeFileMode.isSelected())
 		{
-			jEdit.setProperty("largefilemode", "limited");
+			jEdit.setProperty(LARGE_MODE_FILE, limited.name());
 		}
 		else if (noHighlightLargeFileMode.isSelected())
 		{
-			jEdit.setProperty("largefilemode", "nohighlight");
+			jEdit.setProperty(LARGE_MODE_FILE, nohighlight.name());
 		}
 		else
 		{
-			jEdit.setProperty("largefilemode", "ask");
+			jEdit.setProperty(LARGE_MODE_FILE, ask.name());
 		}
 	} //}}}
 
