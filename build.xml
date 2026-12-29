@@ -15,7 +15,7 @@
 
 	<!-- Target Java Versions -->
 	<property name="target.java.version"
-		  value="11"/>
+		  value="25"/>
 
 	<!-- Various Paths -->
 	<property name="config.lib.dir"
@@ -70,10 +70,10 @@
 				</not>
 			</condition>
 		</fail>
-		<fail message="Java 11 or newer is needed for jEdit to build, please install it and rerun (found Java version: '${ant.java.version}')">
+		<fail message="Java 25 or newer is needed for jEdit to build, please install it and rerun (found Java version: '${ant.java.version}')">
 			<condition>
 				<not>
-					<javaversion atleast="11"/>
+					<javaversion atleast="25"/>
 				</not>
 			</condition>
 		</fail>
@@ -354,6 +354,7 @@
 				<include name="org/gjt/sp/jedit/textarea/FoldPainter.java"/>
 				<include name="org/gjt/sp/jedit/textarea/Gutter.java"/>
 				<include name="org/gjt/sp/jedit/textarea/GutterPopupHandler.java"/>
+				<include name="org/gjt/sp/jedit/textarea/ImeSnapshot.java"/>
 				<include name="org/gjt/sp/jedit/textarea/InputMethodSupport.java"/>
 				<include name="org/gjt/sp/jedit/textarea/MouseActions.java"/>
 				<include name="org/gjt/sp/jedit/textarea/MouseActionsProvider.java"/>
@@ -368,6 +369,7 @@
 				<include name="org/gjt/sp/jedit/textarea/StandaloneTextArea.java"/>
 				<include name="org/gjt/sp/jedit/textarea/StatusListener.java"/>
 				<include name="org/gjt/sp/jedit/textarea/StructureMatcher.java"/>
+				<include name="org/gjt/sp/jedit/textarea/SwingImeSupport.java"/>
 				<include name="org/gjt/sp/jedit/textarea/TextArea.java"/>
 				<include name="org/gjt/sp/jedit/textarea/TextAreaBorder.java"/>
 				<include name="org/gjt/sp/jedit/textarea/TextAreaDropHandler.java"/>
@@ -377,6 +379,7 @@
 				<include name="org/gjt/sp/jedit/textarea/TextAreaPainter.java"/>
 				<include name="org/gjt/sp/jedit/textarea/textarea.actions.xml"/>
 				<include name="org/gjt/sp/jedit/textarea/TriangleFoldPainter.java"/>
+				<include name="org/gjt/sp/jedit/textarea/WindowsImeBridge.java"/>
 
 				<include name="org/gjt/sp/jedit/ActionListHandler.java"/>
 				<include name="org/gjt/sp/jedit/BeanShellFacade.java"/>

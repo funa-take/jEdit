@@ -25,6 +25,8 @@ package org.gjt.sp.jedit.textarea;
 
 // {{{ Imports
 import javax.annotation.Nonnull;
+import javax.swing.SwingUtilities;
+import java.awt.GraphicsConfiguration;
 import java.awt.geom.Rectangle2D;
 import java.text.AttributedString;
 import java.text.AttributedCharacterIterator;
@@ -33,12 +35,20 @@ import java.awt.Rectangle;
 import java.awt.Graphics2D;
 import java.awt.FontMetrics;
 import java.awt.im.InputMethodRequests;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
+import java.awt.event.FocusEvent;
+import java.awt.event.FocusListener;
+import java.awt.event.HierarchyBoundsListener;
+import java.awt.event.HierarchyEvent;
 import java.awt.event.InputMethodListener;
 import java.awt.event.InputMethodEvent;
 import java.awt.font.TextLayout;
+import java.awt.geom.AffineTransform;
 import java.awt.font.TextAttribute;
 import java.awt.font.TextHitInfo;
 import java.text.CharacterIterator;
+import org.gjt.sp.jedit.OperatingSystem;
 // }}}
 
 /**
@@ -51,6 +61,9 @@ class InputMethodSupport
 	extends TextAreaExtension
 	implements InputMethodRequests, InputMethodListener
 {
+	// The position in the focused text component, or null.
+	private static volatile ImeSnapshot currentSnapshot;
+
 	// The owner.
 	private final TextArea owner;
 	// The composed text layout which was built from last InputMethodEvent.
@@ -60,13 +73,145 @@ class InputMethodSupport
 	// Last committed information to support cancelLatestCommittedText()
 	private int lastCommittedAt;
 	private String lastCommittedText;
+	// Whether the position is kept for the input method of Windows.
+	private final boolean keepsSnapshot;
+	private boolean snapshotQueued;
 
 	InputMethodSupport(TextArea owner)
 	{
 		this.owner = owner;
 		owner.addInputMethodListener(this);
 		owner.getPainter().addExtension(TextAreaPainter.HIGHEST_LAYER, this);
+		keepsSnapshot = OperatingSystem.isWindows()
+			&& !"false".equals(System.getProperty("jedit.ime.native"));
+		if(keepsSnapshot)
+		{
+			addSnapshotListeners();
+			SwingImeSupport.install();
+		}
 	}
+
+
+	// {{{ Position for the input method
+	static ImeSnapshot getCurrentSnapshot()
+	{
+		return currentSnapshot;
+	}
+
+	static void setCurrentSnapshot(ImeSnapshot snapshot)
+	{
+		currentSnapshot = snapshot;
+	}
+
+	private void addSnapshotListeners()
+	{
+		owner.addCaretListener(e -> queueSnapshotUpdate());
+		owner.addScrollListener(new ScrollListener()
+		{
+			@Override
+			public void scrolledVertically(TextArea textArea)
+			{
+				queueSnapshotUpdate();
+			}
+
+			@Override
+			public void scrolledHorizontally(TextArea textArea)
+			{
+				queueSnapshotUpdate();
+			}
+		});
+		owner.addFocusListener(new FocusListener()
+		{
+			@Override
+			public void focusGained(FocusEvent e)
+			{
+				queueSnapshotUpdate();
+			}
+
+			@Override
+			public void focusLost(FocusEvent e)
+			{
+				currentSnapshot = null;
+			}
+		});
+		TextAreaPainter painter = owner.getPainter();
+		painter.addComponentListener(new ComponentAdapter()
+		{
+			@Override
+			public void componentMoved(ComponentEvent e)
+			{
+				queueSnapshotUpdate();
+			}
+
+			@Override
+			public void componentResized(ComponentEvent e)
+			{
+				queueSnapshotUpdate();
+			}
+		});
+		// Notified when the window is moved.
+		painter.addHierarchyBoundsListener(new HierarchyBoundsListener()
+		{
+			@Override
+			public void ancestorMoved(HierarchyEvent e)
+			{
+				queueSnapshotUpdate();
+			}
+
+			@Override
+			public void ancestorResized(HierarchyEvent e)
+			{
+				queueSnapshotUpdate();
+			}
+		});
+		queueSnapshotUpdate();
+	}
+
+	// Updates after the pending events, when the layout is settled.
+	private void queueSnapshotUpdate()
+	{
+		if(!keepsSnapshot || snapshotQueued)
+			return;
+		snapshotQueued = true;
+		SwingUtilities.invokeLater(() ->
+		{
+			snapshotQueued = false;
+			if(owner.hasFocus())
+			{
+				currentSnapshot = createSnapshot();
+				WindowsImeBridge.hookFocusedWindow();
+			}
+		});
+	}
+
+	// Returns null if the caret is not shown.
+	private ImeSnapshot createSnapshot()
+	{
+		TextAreaPainter painter = owner.getPainter();
+		if(!painter.isShowing()
+			|| owner.offsetToXY(owner.getCaretPosition()) == null)
+		{
+			return null;
+		}
+
+		int length = composedTextLayout == null
+			? 0 : composedTextLayout.getCharacterCount();
+		Rectangle[] charRects = new Rectangle[length + 1];
+		for(int i = 0; i <= length; i++)
+		{
+			charRects[i] = getTextLocation(composedTextLayout == null
+				? null : TextHitInfo.leading(i));
+		}
+		Rectangle visible = painter.getVisibleRect();
+		Point origin = painter.getLocationOnScreen();
+		visible.translate(origin.x, origin.y);
+
+		GraphicsConfiguration gc = painter.getGraphicsConfiguration();
+		AffineTransform scale = gc.getDefaultTransform();
+		return ImeSnapshot.create(gc.getBounds(), scale.getScaleX(),
+			scale.getScaleY(), charRects, visible);
+	}
+	// }}}
 
 
 	// {{{ Private utilities
@@ -277,6 +422,7 @@ class InputMethodSupport
 		}
 		// Also updates caret.
 		caretPositionChanged(event);
+		queueSnapshotUpdate();
 	}
 
 	@Override

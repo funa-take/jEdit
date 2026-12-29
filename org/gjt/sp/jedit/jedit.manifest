@@ -1,1 +1,2 @@
 Main-Class: org.gjt.sp.jedit.jEdit
+Enable-Native-Access: ALL-UNNAMED
