@@ -15,7 +15,7 @@
 
 	<!-- Target Java Versions -->
 	<property name="target.java.version"
-		  value="11"/>
+		  value="25"/>
 
 	<!-- Various Paths -->
 	<property name="config.lib.dir"
@@ -70,10 +70,10 @@
 				</not>
 			</condition>
 		</fail>
-		<fail message="Java 11 or newer is needed for jEdit to build, please install it and rerun (found Java version: '${ant.java.version}')">
+		<fail message="Java 25 or newer is needed for jEdit to build, please install it and rerun (found Java version: '${ant.java.version}')">
 			<condition>
 				<not>
-					<javaversion atleast="11"/>
+					<javaversion atleast="25"/>
 				</not>
 			</condition>
 		</fail>
