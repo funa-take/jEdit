@@ -369,6 +369,7 @@
 				<include name="org/gjt/sp/jedit/textarea/StandaloneTextArea.java"/>
 				<include name="org/gjt/sp/jedit/textarea/StatusListener.java"/>
 				<include name="org/gjt/sp/jedit/textarea/StructureMatcher.java"/>
+				<include name="org/gjt/sp/jedit/textarea/SwingImeSupport.java"/>
 				<include name="org/gjt/sp/jedit/textarea/TextArea.java"/>
 				<include name="org/gjt/sp/jedit/textarea/TextAreaBorder.java"/>
 				<include name="org/gjt/sp/jedit/textarea/TextAreaDropHandler.java"/>

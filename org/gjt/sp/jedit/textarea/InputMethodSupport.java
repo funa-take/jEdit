@@ -61,7 +61,7 @@ class InputMethodSupport
 	extends TextAreaExtension
 	implements InputMethodRequests, InputMethodListener
 {
-	// The position in the focused text area, or null.
+	// The position in the focused text component, or null.
 	private static volatile ImeSnapshot currentSnapshot;
 
 	// The owner.
@@ -85,7 +85,10 @@ class InputMethodSupport
 		keepsSnapshot = OperatingSystem.isWindows()
 			&& !"false".equals(System.getProperty("jedit.ime.native"));
 		if(keepsSnapshot)
+		{
 			addSnapshotListeners();
+			SwingImeSupport.install();
+		}
 	}
 
 
@@ -93,6 +96,11 @@ class InputMethodSupport
 	static ImeSnapshot getCurrentSnapshot()
 	{
 		return currentSnapshot;
+	}
+
+	static void setCurrentSnapshot(ImeSnapshot snapshot)
+	{
+		currentSnapshot = snapshot;
 	}
 
 	private void addSnapshotListeners()
