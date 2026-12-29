@@ -378,6 +378,7 @@
 				<include name="org/gjt/sp/jedit/textarea/TextAreaPainter.java"/>
 				<include name="org/gjt/sp/jedit/textarea/textarea.actions.xml"/>
 				<include name="org/gjt/sp/jedit/textarea/TriangleFoldPainter.java"/>
+				<include name="org/gjt/sp/jedit/textarea/WindowsImeBridge.java"/>
 
 				<include name="org/gjt/sp/jedit/ActionListHandler.java"/>
 				<include name="org/gjt/sp/jedit/BeanShellFacade.java"/>

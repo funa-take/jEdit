@@ -98,6 +98,24 @@ public class ImeSnapshotTest
 		}
 	}
 
+	@Test
+	public void bridgeAnswersOnlyCharPosition()
+	{
+		try(Arena arena = Arena.ofConfined())
+		{
+			MemorySegment target = charPosition(arena, ImeSnapshot.CHAR_POSITION_SIZE, 1);
+			long lParam = target.address();
+			// IMR_DOCUMENTFEED
+			assertFalse(WindowsImeBridge.answer(snapshot(), 7, lParam));
+			assertFalse(WindowsImeBridge.answer(null, 6, lParam));
+			assertFalse(WindowsImeBridge.answer(snapshot(), 6, 0));
+			assertEquals(0, target.get(JAVA_INT, 8));
+			// IMR_QUERYCHARPOSITION
+			assertTrue(WindowsImeBridge.answer(snapshot(), 6, lParam));
+			assertEquals(116, target.get(JAVA_INT, 8));
+		}
+	}
+
 	private static ImeSnapshot snapshot()
 	{
 		return ImeSnapshot.create(

@@ -82,7 +82,8 @@ class InputMethodSupport
 		this.owner = owner;
 		owner.addInputMethodListener(this);
 		owner.getPainter().addExtension(TextAreaPainter.HIGHEST_LAYER, this);
-		keepsSnapshot = OperatingSystem.isWindows();
+		keepsSnapshot = OperatingSystem.isWindows()
+			&& !"false".equals(System.getProperty("jedit.ime.native"));
 		if(keepsSnapshot)
 			addSnapshotListeners();
 	}
@@ -168,7 +169,10 @@ class InputMethodSupport
 		{
 			snapshotQueued = false;
 			if(owner.hasFocus())
+			{
 				currentSnapshot = createSnapshot();
+				WindowsImeBridge.hookFocusedWindow();
+			}
 		});
 	}
 
